@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <!-- Dış Lacivert Daire -->
+  <circle cx="32" cy="32" r="30" fill="#0B1F3A" />
+  <!-- Kalın Pusula Kırmızısı Dış Halka (16x16 ve 32x32'de net okunur) -->
+  <circle cx="32" cy="32" r="28" stroke="#C8102E" stroke-width="3.5" />
+  <!-- İç Beyaz Çember -->
+  <circle cx="32" cy="32" r="22.5" stroke="#FFFFFF" stroke-opacity="0.9" stroke-width="1.8" />
+  <!-- Ana Yön Çentikleri (K, G, D, B) -->
+  <path d="M32 6.5V12M32 52V57.5M6.5 32H12M52 32H57.5" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" />
+  <!-- Güney İbresi (Beyaz/Gümüş) -->
+  <polygon points="32,32 39.5,34.5 32,53 24.5,34.5" fill="#E2E8F0" />
+  <!-- Kuzey İbresi (Pusula Kırmızısı #C8102E) -->
+  <polygon points="32,10 39.5,29.5 32,32 24.5,29.5" fill="#C8102E" />
+  <polygon points="32,10 39.5,29.5 32,32" fill="#E62442" />
+  <!-- Merkez Mil -->
+  <circle cx="32" cy="32" r="4.2" fill="#0B1F3A" stroke="#FFFFFF" stroke-width="2" />
+  <circle cx="32" cy="32" r="1.6" fill="#C8102E" />
+</svg>
