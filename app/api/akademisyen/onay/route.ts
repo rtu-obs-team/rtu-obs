@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { handleDbError, requireApiSession } from "@/lib/api-auth";
-import { query, queryOne } from "@/lib/db";
+import { query, queryOne, withTransaction } from "@/lib/db";
 import type { OnayBekleyenKayit } from "@/lib/types";
 
 export async function GET() {
@@ -97,5 +97,73 @@ export async function PATCH(req: Request) {
     });
   } catch (err) {
     return handleDbError(err, "Onay işlemi sırasında hata oluştu.");
+  }
+}
+
+export async function DELETE(req: Request) {
+  const auth = await requireApiSession(["Akademisyen"]);
+  if (!auth.ok) return auth.response;
+
+  const sicilNo = auth.session.refId;
+  if (!sicilNo) {
+    return NextResponse.json({ error: "Sicil numarası bulunamadı." }, { status: 400 });
+  }
+
+  try {
+    const url = new URL(req.url);
+    const queryKayitId = url.searchParams.get("kayitId");
+    let rawKayitId: unknown = queryKayitId;
+    if (queryKayitId === null) {
+      const body = (await req.json().catch(() => null)) as { kayitId?: unknown } | null;
+      rawKayitId = body?.kayitId;
+    }
+
+    const kayitId = Number(rawKayitId);
+    if (!Number.isInteger(kayitId) || kayitId <= 0) {
+      return NextResponse.json({ error: "Geçersiz kayıt ID." }, { status: 400 });
+    }
+
+    const deleted = await withTransaction(async (client) => {
+      const target = await client.query<{
+        kayitid: number;
+        derskodu: string;
+        ogrencino: number;
+      }>(
+        `SELECT dk.kayitid, dk.derskodu, o.ogrencino
+         FROM ders_kayit dk
+         INNER JOIN ogrenci o ON dk.ogrencino = o.ogrencino
+         INNER JOIN akademisyen a ON a.sicilno = $2
+         WHERE dk.kayitid = $1
+           AND dk.danismanonayi = FALSE
+           AND o.bolumkodu = a.bolumkodu
+         FOR UPDATE OF dk`,
+        [kayitId, sicilNo]
+      );
+
+      const row = target.rows[0];
+      if (!row) {
+        return null;
+      }
+
+      await client.query(`DELETE FROM sinav_sonuc WHERE kayitid = $1`, [kayitId]);
+      await client.query(`DELETE FROM devamsizlik WHERE kayitid = $1`, [kayitId]);
+      await client.query(`DELETE FROM ders_kayit WHERE kayitid = $1`, [kayitId]);
+
+      return row;
+    });
+
+    if (!deleted) {
+      return NextResponse.json(
+        { error: "Bekleyen kayıt bulunamadı veya bölümünüzdeki bir öğrenciye ait değil." },
+        { status: 404 }
+      );
+    }
+
+    return NextResponse.json({
+      ok: true,
+      message: `${deleted.ogrencino} numaralı öğrencinin ${deleted.derskodu} ders kaydı reddedildi ve silindi.`,
+    });
+  } catch (err) {
+    return handleDbError(err, "Reddetme işlemi sırasında hata oluştu.");
   }
 }

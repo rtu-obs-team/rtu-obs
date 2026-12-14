@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { CheckCircle2, CheckSquare } from "lucide-react";
+import { CheckCircle2, CheckSquare, XCircle } from "lucide-react";
 import { StatusBadge } from "@/components/ui/Badge";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { LoadingState } from "@/components/ui/LoadingState";
@@ -14,7 +14,10 @@ export default function AkademisyenOnayPage() {
   const [bekleyenler, setBekleyenler] = useState<OnayBekleyenKayit[]>([]);
   const [loading, setLoading] = useState(true);
   const [refreshTick, setRefreshTick] = useState(0);
-  const [approvingId, setApprovingId] = useState<number | null>(null);
+  const [busyAction, setBusyAction] = useState<{
+    id: number;
+    type: "approve" | "reject";
+  } | null>(null);
   const [toast, setToast] = useState<ToastMessage | null>(null);
 
   useEffect(() => {
@@ -49,7 +52,7 @@ export default function AkademisyenOnayPage() {
   }, [refreshTick]);
 
   async function handleApprove(kayitId: number) {
-    setApprovingId(kayitId);
+    setBusyAction({ id: kayitId, type: "approve" });
     setToast(null);
     try {
       const res = await fetch("/api/akademisyen/onay", {
@@ -70,7 +73,38 @@ export default function AkademisyenOnayPage() {
     } catch {
       setToast({ type: "error", text: "Sunucuya bağlanılamadı." });
     } finally {
-      setApprovingId(null);
+      setBusyAction(null);
+    }
+  }
+
+  async function handleReject(item: OnayBekleyenKayit) {
+    const confirmed = window.confirm(
+      `${item.ogrencino} (${item.ad} ${item.soyad}) öğrencisinin ${item.derskodu} - ${item.dersadi} ders kaydını reddedip silmek istediğinize emin misiniz?`
+    );
+    if (!confirmed) return;
+
+    setBusyAction({ id: item.kayitid, type: "reject" });
+    setToast(null);
+    try {
+      const res = await fetch("/api/akademisyen/onay", {
+        method: "DELETE",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ kayitId: item.kayitid }),
+      });
+      const data = (await res.json()) as { message?: string; error?: string };
+      if (!res.ok) {
+        setToast({ type: "error", text: data.error ?? "Reddetme işlemi başarısız." });
+        return;
+      }
+      setBekleyenler((prev) => prev.filter((row) => row.kayitid !== item.kayitid));
+      setToast({
+        type: "success",
+        text: data.message ?? "Ders kaydı reddedildi ve silindi.",
+      });
+    } catch {
+      setToast({ type: "error", text: "Sunucuya bağlanılamadı." });
+    } finally {
+      setBusyAction(null);
     }
   }
 
@@ -145,15 +179,30 @@ export default function AkademisyenOnayPage() {
                       {formatDateTimeTR(b.kayittarihi)}
                     </td>
                     <td className="px-5 py-3.5 text-right">
-                      <button
-                        type="button"
-                        disabled={approvingId !== null}
-                        onClick={() => handleApprove(b.kayitid)}
-                        className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-3.5 py-2 text-xs font-semibold text-white shadow-2xs transition hover:bg-emerald-700 disabled:opacity-60"
-                      >
-                        <CheckCircle2 className="h-3.5 w-3.5" />
-                        {approvingId === b.kayitid ? "Onaylanıyor..." : "Onayla"}
-                      </button>
+                      <div className="inline-flex flex-wrap items-center justify-end gap-2">
+                        <button
+                          type="button"
+                          disabled={busyAction !== null}
+                          onClick={() => handleApprove(b.kayitid)}
+                          className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-3.5 py-2 text-xs font-semibold text-white shadow-2xs transition hover:bg-emerald-700 disabled:opacity-60"
+                        >
+                          <CheckCircle2 className="h-3.5 w-3.5" />
+                          {busyAction?.id === b.kayitid && busyAction.type === "approve"
+                            ? "Onaylanıyor..."
+                            : "Onayla"}
+                        </button>
+                        <button
+                          type="button"
+                          disabled={busyAction !== null}
+                          onClick={() => handleReject(b)}
+                          className="inline-flex items-center gap-1.5 rounded-xl bg-[#C8102E] px-3.5 py-2 text-xs font-semibold text-white shadow-2xs transition hover:bg-[#A60D26] disabled:opacity-60"
+                        >
+                          <XCircle className="h-3.5 w-3.5" />
+                          {busyAction?.id === b.kayitid && busyAction.type === "reject"
+                            ? "Reddediliyor..."
+                            : "Reddet"}
+                        </button>
+                      </div>
                     </td>
                   </tr>
                 ))}
