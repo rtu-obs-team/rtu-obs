@@ -21,6 +21,11 @@ const OGRENCI_SECTIONS: NavSection[] = [
     title: "NOT VE BELGE İŞLEMLERİ",
     items: [
       {
+        href: "/ogrenci/notlar",
+        label: "Not Listesi",
+        icon: "grades",
+      },
+      {
         href: "/ogrenci/transkript",
         label: "Transkript Bilgisi",
         icon: "transcript",
