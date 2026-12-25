@@ -13,6 +13,13 @@ Uygulamayı kurulum yapmadan doğrudan inceleyebilirsiniz: **[rtu-obs.vercel.app
 
 > **Not:** Canlı demo paylaşımlı bir test veritabanı üzerinde çalışmaktadır. Yukarıdaki hesaplar tanıtım amaçlı kurgusal profillerdir; veri bütünlüğünü korumak amacıyla Yönetici (Admin) paneli erişimi herkese açık tutulmamıştır.
 
+## 📸 Ekran Görüntüleri
+
+### Yönetici Paneli — Genel Bakış ve Başarı Analizi
+> *Güvenlik gereği canlı demoda kapalı tutulan Yönetici paneli, `vw_dersbasariozeti` görünümü üzerinden bölüm bazlı başarı oranlarını, harf notu dağılımını ve aktif kullanıcı istatistiklerini sunar.*
+
+![RTÜ ÖBS Yönetici Paneli](docs/screenshots/admin-panel.png)
+
 ## ✨ Özellikler
 
 - **Rol Bazlı Portallar:** Öğrenci, Akademisyen ve Yönetici (Öğrenci İşleri) için ayrı yetkilendirilmiş paneller
@@ -41,3 +48,15 @@ Uygulamayı kurulum yapmadan doğrudan inceleyebilirsiniz: **[rtu-obs.vercel.app
    git clone [https://github.com/rtu-obs-team/rtu-obs.git](https://github.com/rtu-obs-team/rtu-obs.git)
    cd rtu-obs
    npm install
+   ```
+2. `.env.example` dosyasını referans alarak `.env.local` dosyasını oluşturun ve PostgreSQL bağlantı adresinizi (`DATABASE_URL`) tanımlayın.
+3. Veritabanı şemasını oluşturmak için `neon_setup.sql` (veya SQL Server için `ssms_setup.sql`) dosyasını çalıştırın.
+4. Geliştirme sunucusunu başlatın:
+   ```bash
+   npm run dev
+   ```
+
+## 👥 Geliştiriciler
+
+- **İrem Erkan** — [@iremRKN-cyber](https://github.com/iremRKN-cyber)
+- **Irmak Dalgınlı** — [@irmakdalginli](https://github.com/irmakdalginli)
